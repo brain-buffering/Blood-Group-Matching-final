@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#fafafa">
+    <title>Hospital sign in — LifeLink</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="portal-page">
+    <header class="site-header">
+        <nav class="nav container" aria-label="Main navigation">
+            <a class="brand" href="/" aria-label="LifeLink home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5c-3.1 4.7-8.8 10.1-8.8 16a8.8 8.8 0 0 0 17.6 0c0-5.9-5.7-11.3-8.8-16Z" fill="currentColor"/><path d="M11.5 20.2a4.6 4.6 0 0 0 4.6 4.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </span>
+                <span class="brand-name">life<span>link</span></span>
+            </a>
+            <a class="portal-back" href="/">Back to community site</a>
+        </nav>
+    </header>
+    <main class="hospital-auth container">
+        <section class="portal-card" aria-labelledby="loginTitle">
+            <p class="eyebrow">Hospital access</p>
+            <h1 id="loginTitle">Welcome back.</h1>
+            <p class="portal-intro">Sign in to manage your blood bank inventory and review recent activity.</p>
+            <p class="portal-message" id="loginMessage" role="status" aria-live="polite"></p>
+            <form action="/login" method="post" id="loginForm">
+                <input type="hidden" name="_csrf" id="csrfToken">
+                <div class="field">
+                    <label for="username">Hospital username</label>
+                    <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required>
+                </div>
+                <button class="button button-primary button-wide" type="submit" id="loginButton" disabled>Sign in <span aria-hidden="true">&rarr;</span></button>
+            </form>
+            <p class="portal-footnote">Authorized hospital staff only. Inventory changes are recorded with your account.</p>
+        </section>
+    </main>
+    <script src="hospital-login.js"></script>
+</body>
+</html>

@@ -25,6 +25,7 @@
                 <a href="#find-donors">Find a donor</a>
                 <a href="#register">Become a donor</a>
             </div>
+            <a class="button button-outline nav-hospital" href="/hospital-login.html">Hospital login</a>
             <button class="button button-outline nav-contact" id="openGeneralContact" type="button">Get in touch</button>
         </nav>
     </header>
@@ -163,8 +164,17 @@
                         <label for="dPhone">Phone number</label>
                         <input type="tel" id="dPhone" name="phone" placeholder="A number donors can reach you on" autocomplete="tel" required>
                     </div>
+                    <div class="field">
+                        <label for="dHospital">Preferred hospital</label>
+                        <select id="dHospital" name="hospitalName" required>
+                            <option value="">Choose a hospital</option>
+                            <option value="__other__">Other (not listed)</option>
+                        </select>
+                        <input type="text" id="dOtherHospital" name="otherHospital" placeholder="Enter hospital name" maxlength="200" hidden disabled>
+                        <p class="form-footnote hospital-list-status" id="donorHospitalStatus" role="status" hidden></p>
+                    </div>
                     <button class="button button-primary button-wide" type="submit">Join the donor registry <span aria-hidden="true">&rarr;</span></button>
-                    <p class="form-footnote">By registering, you agree to be contacted about blood donation.</p>
+                    <p class="form-footnote">The selected hospital must confirm a completed donation before you appear in the community list or its inventory changes. Unlisted hospitals remain unassigned.</p>
                 </form>
             </div>
         </section>

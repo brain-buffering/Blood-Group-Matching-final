@@ -18,6 +18,9 @@ const elements = {
     distanceNote: document.getElementById('distanceNote'),
     locationStatus: document.getElementById('locationStatus'),
     donorForm: document.getElementById('donorForm'),
+    donorHospital: document.getElementById('dHospital'),
+    otherHospital: document.getElementById('dOtherHospital'),
+    donorHospitalStatus: document.getElementById('donorHospitalStatus'),
     requestForm: document.getElementById('requestForm'),
     requestList: document.getElementById('requestList'),
     requestCount: document.getElementById('requestCount'),
@@ -123,6 +126,11 @@ function makeDonorCard(donor, distance, isClosest) {
     const city = document.createElement('span');
     city.textContent = donor.city || 'Location not provided';
     meta.append(city);
+    if (donor.hospitalName) {
+        const hospital = document.createElement('span');
+        hospital.textContent = `Hospital: ${donor.hospitalName}`;
+        meta.append(hospital);
+    }
 
     const bottom = document.createElement('div');
     bottom.className = 'donor-card-bottom';
@@ -251,7 +259,13 @@ async function registerDonor(event) {
         name: document.getElementById('dName').value.trim(),
         bloodGroup: document.getElementById('dGroup').value,
         city: document.getElementById('dCity').value.trim(),
-        phone: document.getElementById('dPhone').value.trim()
+        phone: document.getElementById('dPhone').value.trim(),
+        hospitalName: elements.donorHospital.value === '__other__'
+            ? elements.otherHospital.value.trim()
+            : formatHospitalName(elements.donorHospital.value),
+        hospitalUsername: elements.donorHospital.value === '__other__'
+            ? null
+            : elements.donorHospital.value
     };
     const submitButton = elements.donorForm.querySelector('button[type="submit"]');
     submitButton.disabled = true;
@@ -261,8 +275,11 @@ async function registerDonor(event) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
-        showToast('You are now part of the donor registry.');
+        showToast(payload.hospitalUsername
+            ? 'Donor registered. The hospital must confirm the donation before it appears in the community list or changes inventory.'
+            : 'Donor registered. The unlisted hospital submission is unassigned and will not appear in the community list or change inventory.');
         elements.donorForm.reset();
+        updateOtherHospitalField();
         await searchDonors();
     } catch (error) {
         console.error('Donor registration failed:', error);
@@ -270,6 +287,38 @@ async function registerDonor(event) {
     } finally {
         submitButton.disabled = false;
     }
+}
+
+function formatHospitalName(username) {
+    return username
+        .replace(/[-_]+/g, ' ')
+        .replace(/\b\w/g, (letter) => letter.toUpperCase())
+        .replace(/\bKims\b/g, 'KIMS');
+}
+
+function updateOtherHospitalField() {
+    const isOther = elements.donorHospital.value === '__other__';
+    elements.otherHospital.hidden = !isOther;
+    elements.otherHospital.disabled = !isOther;
+    elements.otherHospital.required = isOther;
+    if (!isOther) elements.otherHospital.value = '';
+}
+
+async function loadHospitalOptions() {
+    const hospitals = await requestJson('/api/hospitals');
+    if (!Array.isArray(hospitals) || hospitals.some((hospital) => typeof hospital !== 'string')) {
+        throw new Error('The hospital list returned an unexpected response.');
+    }
+    const options = [
+        new Option('Choose a hospital', ''),
+        ...hospitals.map((username) => {
+            const name = formatHospitalName(username);
+            return new Option(name, username);
+        }),
+        new Option('Other (not listed)', '__other__')
+    ];
+    elements.donorHospital.replaceChildren(...options);
+    elements.donorHospitalStatus.hidden = true;
 }
 
 function makeRequestItem(request) {
@@ -355,6 +404,7 @@ elements.searchForm.addEventListener('submit', (event) => {
     searchDonors();
 });
 elements.donorForm.addEventListener('submit', registerDonor);
+elements.donorHospital.addEventListener('change', updateOtherHospitalField);
 elements.requestForm.addEventListener('submit', postRequest);
 document.getElementById('useLocation').addEventListener('click', getCurrentLocation);
 document.getElementById('openGeneralContact').addEventListener('click', openGeneralContact);
@@ -367,3 +417,8 @@ elements.searchGroup.addEventListener('change', searchDonors);
 
 searchDonors();
 loadRequests();
+loadHospitalOptions().catch((error) => {
+    console.error('Loading hospitals failed:', error);
+    elements.donorHospitalStatus.textContent = `Could not load hospital list: ${error.message}`;
+    elements.donorHospitalStatus.hidden = false;
+});

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#fafafa">
+    <title>Blood bank inventory — LifeLink</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="portal-page">
+    <header class="site-header">
+        <nav class="nav container" aria-label="Hospital navigation">
+            <a class="brand" href="/" aria-label="LifeLink home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5c-3.1 4.7-8.8 10.1-8.8 16a8.8 8.8 0 0 0 17.6 0c0-5.9-5.7-11.3-8.8-16Z" fill="currentColor"/><path d="M11.5 20.2a4.6 4.6 0 0 0 4.6 4.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </span>
+                <span class="brand-name">life<span>link</span></span>
+            </a>
+            <form action="/logout" method="post" class="logout-form">
+                <input type="hidden" name="_csrf" id="logoutCsrfToken">
+                <button class="button button-outline" type="submit">Sign out</button>
+            </form>
+        </nav>
+    </header>
+    <main class="hospital-dashboard container">
+        <section class="dashboard-heading">
+            <div>
+                <p class="eyebrow">Hospital workspace</p>
+                <h1>Blood bank inventory.</h1>
+                <p class="hospital-name-label" id="hospitalName"></p>
+                <p class="dashboard-intro">Keep stock current as donations arrive and blood bags are issued to patients.</p>
+            </div>
+            <p class="inventory-total" id="inventoryTotal" aria-live="polite">Loading stock…</p>
+        </section>
+
+        <section class="inventory-section" aria-labelledby="stockTitle">
+            <div class="portal-section-heading">
+                <div><p class="eyebrow">Live availability</p><h2 id="stockTitle">Blood bags by group</h2></div>
+                <span class="portal-caption">Available blood bags</span>
+            </div>
+            <div class="stock-grid" id="stockGrid" aria-live="polite">
+                <p class="results-message">Loading inventory…</p>
+            </div>
+        </section>
+
+        <section class="activity-section" aria-labelledby="pendingDonationTitle">
+            <div class="portal-section-heading">
+                <div><p class="eyebrow">Donor submissions</p><h2 id="pendingDonationTitle">Pending donations</h2></div>
+                <span class="portal-caption">Confirm only after collection; each confirmation adds 1 bag</span>
+            </div>
+            <div class="pending-donation-list" id="pendingDonations" aria-live="polite">
+                <p class="results-message">Loading pending donations…</p>
+            </div>
+        </section>
+
+        <section class="inventory-actions" aria-label="Update inventory">
+            <article class="inventory-form-card">
+                <span class="inventory-action-mark" aria-hidden="true">+</span>
+                <p class="eyebrow">Add to stock</p>
+                <h2>Record donated blood.</h2>
+                <p class="inventory-help">New donations increase the available blood bags for that group.</p>
+                <form class="inventory-form" data-action="DONATED">
+                    <div class="field">
+                        <label for="donatedGroup">Blood group</label>
+                        <select id="donatedGroup" name="bloodGroup" required>
+                            <option>O-</option><option>O+</option><option>A-</option><option>A+</option>
+                            <option>B-</option><option>B+</option><option>AB-</option><option>AB+</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="donatedBags">Blood bags donated</label>
+                        <input id="donatedBags" name="bags" type="number" min="1" step="1" required>
+                    </div>
+                    <button class="button button-primary button-wide" type="submit">Donated</button>
+                </form>
+            </article>
+            <article class="inventory-form-card received-card">
+                <span class="inventory-action-mark" aria-hidden="true">&minus;</span>
+                <p class="eyebrow">Issue from stock</p>
+                <h2>Record blood received.</h2>
+                <p class="inventory-help">Blood bags received by a patient are deducted from available stock.</p>
+                <form class="inventory-form" data-action="RECEIVED">
+                    <div class="field">
+                        <label for="receivedGroup">Blood group</label>
+                        <select id="receivedGroup" name="bloodGroup" required>
+                            <option>O-</option><option>O+</option><option>A-</option><option>A+</option>
+                            <option>B-</option><option>B+</option><option>AB-</option><option>AB+</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="receivedBags">Blood bags received by patient</label>
+                        <input id="receivedBags" name="bags" type="number" min="1" step="1" required>
+                    </div>
+                    <button class="button button-dark button-wide" type="submit">Received by patient</button>
+                </form>
+            </article>
+        </section>
+
+        <section class="activity-section" aria-labelledby="activityTitle">
+            <div class="portal-section-heading">
+                <div><p class="eyebrow">Audit trail</p><h2 id="activityTitle">Recent inventory activity</h2></div>
+                <span class="portal-caption">Latest 20 entries</span>
+            </div>
+            <div class="activity-table-wrap">
+                <table class="activity-table">
+                    <thead><tr><th>Activity</th><th>Blood group</th><th>Bags</th><th>Recorded by</th><th>Date and time</th></tr></thead>
+                    <tbody id="activityRows"><tr><td colspan="5" class="activity-empty">Loading activity…</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <div class="toast" id="portalToast" role="status" aria-live="polite"></div>
+    <script src="hospital.js"></script>
+</body>
+</html>
