@@ -130,7 +130,7 @@ class DonorHospitalTests {
         donor.setName("Test Donor");
         donor.setBloodGroup("o+");
         donor.setCity("Test City");
-        donor.setPhone("555-0101");
+        donor.setPhone("9632664222");
         donor.setHospitalName(hospitalName);
         donor.setHospitalUsername(hospitalUsername);
         return donor;
